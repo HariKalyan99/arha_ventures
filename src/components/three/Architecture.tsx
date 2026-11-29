@@ -1,7 +1,13 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { SLAT_WALLS } from '../../data/configurator'
+import { SLAT_WALLS, type HearthFinish } from '../../data/configurator'
+import type { MaterialLibrary } from './materials'
 import { ROOM, useRoom } from './roomContext'
+
+function hearthMaterial(lib: MaterialLibrary, finish: HearthFinish) {
+  if (finish === 'calacatta') return lib.floor.calacatta
+  return lib.wall[finish]
+}
 
 const WIDTH = ROOM.maxX - ROOM.minX
 const DEPTH = ROOM.frontZ - ROOM.backZ
@@ -141,8 +147,8 @@ function FeatureWall() {
         <boxGeometry args={[0.1, ROOM.height, DEPTH]} />
       </mesh>
 
-      {/* Full-height Nero marble panel framing the fire */}
-      <mesh position={[x + 0.07, ROOM.height / 2, panelMid]} material={lib.nero} castShadow receiveShadow>
+      {/* Full-height fireplace panel — selectable hearth finish */}
+      <mesh position={[x + 0.07, ROOM.height / 2, panelMid]} material={hearthMaterial(lib, finishes.hearth)} castShadow receiveShadow>
         <boxGeometry args={[0.12, ROOM.height, panelW]} />
       </mesh>
       <mesh position={[x + 0.135, FIRE.bottom + fireH / 2, fireMid]} rotation-y={Math.PI / 2} material={lib.firebox}>

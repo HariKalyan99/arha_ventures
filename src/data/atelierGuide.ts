@@ -4,11 +4,13 @@
  */
 import {
   floorOptions,
+  hearthOptions,
   metalOptions,
   moodOptions,
   upholsteryOptions,
   wallOptions,
   type FloorFinish,
+  type HearthFinish,
   type LightingMood,
   type MetalFinish,
   type RoomFinishes,
@@ -16,7 +18,7 @@ import {
   type WallFinish,
 } from './configurator'
 
-export type FinishCategory = 'floor' | 'wall' | 'upholstery' | 'metal' | 'mood'
+export type FinishCategory = 'floor' | 'wall' | 'hearth' | 'upholstery' | 'metal' | 'mood'
 
 export interface PairRef<T extends string = string> {
   id: T
@@ -28,6 +30,7 @@ export interface FinishLesson {
   pairs: Partial<{
     floor: PairRef<FloorFinish>[]
     wall: PairRef<WallFinish>[]
+    hearth: PairRef<HearthFinish>[]
     upholstery: PairRef<Upholstery>[]
     metal: PairRef<MetalFinish>[]
     mood: PairRef<LightingMood>[]
@@ -201,6 +204,10 @@ const wallLessons: Record<WallFinish, FinishLesson> = {
         p('calacatta', 'Pale marble lets the fluting read as the main texture.'),
         p('limestone', 'Quiet stone keeps value contrast clear against dark slats.'),
       ],
+      hearth: [
+        p('nero', 'A black hearth panel anchors walnut slats — timber rhythm against polished stone.'),
+        p('travertine', 'Warm travertine softens the fireplace while staying in the same mineral family as pale floors.'),
+      ],
       upholstery: [
         p('boucle', 'Soft ivory seating balances the graphic rhythm of the wall.'),
         p('charcoal', 'Charcoal wool echoes the wall’s seriousness without matching the grain.'),
@@ -218,6 +225,10 @@ const wallLessons: Record<WallFinish, FinishLesson> = {
       floor: [
         p('travertine', 'Warm stone and oak slats share a sand family without looking identical.'),
         p('walnut', 'A darker walnut floor grounds lighter oak walls — reverse of the usual hierarchy.'),
+      ],
+      hearth: [
+        p('nero', 'Nero cladding gives oak slats a crisp dark fireplace focus.'),
+        p('calacatta', 'Pale marble at the hearth brightens lighter oak walls.'),
       ],
       upholstery: [
         p('linen', 'Linen keeps the oak wall feeling relaxed and residential.'),
@@ -237,6 +248,10 @@ const wallLessons: Record<WallFinish, FinishLesson> = {
         p('oak', 'Timber underfoot softens a stone wall and adds grain variety.'),
         p('walnut', 'Walnut deepens the base so the travertine wall can stay the light plane.'),
       ],
+      hearth: [
+        p('nero', 'A Nero panel cuts through a travertine wall so the fire has a darker frame.'),
+        p('plaster', 'Plaster at the hearth softens an already mineral wall.'),
+      ],
       upholstery: [
         p('cognac', 'Leather brings sheen and heat against matte stone.'),
         p('charcoal', 'Charcoal wool grounds a large travertine field.'),
@@ -254,6 +269,10 @@ const wallLessons: Record<WallFinish, FinishLesson> = {
       floor: [
         p('oak', 'Oak on limewash is a classic calm residential pairing.'),
         p('calacatta', 'Marble and limewash stay mineral but vary polish and pattern.'),
+      ],
+      hearth: [
+        p('nero', 'A black hearth panel is the usual accent against soft limewash.'),
+        p('calacatta', 'Calacatta keeps the fireplace luminous without leaving the mineral family.'),
       ],
       upholstery: [
         p('linen', 'Linen and limewash share a matte, soft character.'),
@@ -273,6 +292,10 @@ const wallLessons: Record<WallFinish, FinishLesson> = {
         p('nero', 'Black stone against plaster is a clear, architectural contrast.'),
         p('walnut', 'Walnut floors warm plaster without needing more texture on the wall.'),
       ],
+      hearth: [
+        p('nero', 'Nero cladding turns a plaster wall into a soft envelope around a dark fire.'),
+        p('travertine', 'Travertine adds mineral grain at the hearth without darkening the room.'),
+      ],
       upholstery: [
         p('ink', 'Ink velvet becomes the colour statement on a quiet plaster field.'),
         p('cognac', 'Cognac leather adds heat while plaster stays neutral.'),
@@ -291,6 +314,10 @@ const wallLessons: Record<WallFinish, FinishLesson> = {
         p('calacatta', 'Pale marble floor against Nero wall creates strong vertical contrast.'),
         p('oak', 'Oak softens a black wall and stops the room from feeling like a gallery.'),
       ],
+      hearth: [
+        p('calacatta', 'A pale hearth panel breaks a full Nero wall so the fire has a lighter frame.'),
+        p('travertine', 'Warm travertine softens black stone at the fireplace without losing mineral character.'),
+      ],
       upholstery: [
         p('boucle', 'Ivory seating is the safest soft landing against a Nero wall.'),
         p('cognac', 'Cognac leather warms black stone without needing another pale plane.'),
@@ -302,6 +329,119 @@ const wallLessons: Record<WallFinish, FinishLesson> = {
       mood: [p('night', 'Night lighting lets Nero read as depth rather than void.')],
     },
     caution: 'Nero wall with Nero floor tends to flatten depth — vary value between planes.',
+  },
+}
+
+const hearthLessons: Record<HearthFinish, FinishLesson> = {
+  nero: {
+    lesson: 'A Nero hearth panel is the classic dark fireplace cladding. Pair it with lighter feature walls or pale floors so the black reads as an accent, not a void.',
+    pairs: {
+      wall: [
+        p('walnut-slats', 'Fluted walnut beside Nero is the studio’s signature contrast — timber rhythm against polished stone.'),
+        p('limewash', 'Limewash keeps the surrounding wall soft so the black panel stays the architectural focus.'),
+      ],
+      floor: [
+        p('calacatta', 'Pale marble floor lifts a dark hearth so the room doesn’t sink.'),
+        p('oak', 'Oak underfoot warms Nero and keeps the fireplace from feeling gallery-cold.'),
+      ],
+      upholstery: [
+        p('boucle', 'Ivory seating softens a black hearth panel.'),
+        p('cognac', 'Cognac leather answers Nero with warmth instead of more darkness.'),
+      ],
+      metal: [
+        p('brass', 'Brass catches firelight against black stone.'),
+        p('steel', 'Steel stays quiet if the Nero panel is already the drama.'),
+      ],
+      mood: [p('evening', 'Evening light lets Nero glow at the edges rather than disappear.')],
+    },
+  },
+  travertine: {
+    lesson: 'A travertine hearth softens the fireplace into the mineral family. It works when the feature wall is timber or plaster and you want the fire framed, not contrasted.',
+    pairs: {
+      wall: [
+        p('walnut-slats', 'Walnut slats and travertine share warmth — the hearth becomes a quiet stone pause.'),
+        p('plaster', 'Plaster walls let travertine read as the only stone plane at the fire.'),
+      ],
+      floor: [
+        p('oak', 'Timber floors keep two stone surfaces from competing.'),
+        p('walnut', 'Walnut floors deepen the base under a pale travertine surround.'),
+      ],
+      upholstery: [
+        p('linen', 'Linen keeps a travertine hearth feeling residential.'),
+        p('moss', 'Moss velvet adds colour against sand-toned stone.'),
+      ],
+      metal: [
+        p('bronze', 'Bronze sits in the same warm-mineral family as travertine.'),
+        p('brass', 'Brass brightens a sand hearth under evening light.'),
+      ],
+      mood: [p('daylight', 'Daylight shows travertine’s pores honestly around the fire.')],
+    },
+  },
+  calacatta: {
+    lesson: 'Calacatta on the hearth is luminous and formal. Keep the feature wall quieter — timber or soft plaster — so the veining can be the fireplace’s detail.',
+    pairs: {
+      wall: [
+        p('walnut-slats', 'Dark fluting frames pale marble and makes the hearth the bright plane.'),
+        p('limewash', 'Limewash and Calacatta stay mineral but vary polish and pattern.'),
+      ],
+      floor: [
+        p('oak', 'Oak floors ground a pale marble surround without matching it.'),
+        p('smoked-oak', 'Smoked oak deepens the base so Calacatta can stay bright.'),
+      ],
+      upholstery: [
+        p('charcoal', 'Charcoal wool anchors a light marble hearth.'),
+        p('ink', 'Ink velvet is a bold soft contrast against pale stone.'),
+      ],
+      metal: [
+        p('brass', 'Brass returns warmth that pale marble removes.'),
+        p('nickel', 'Nickel stays honest with marble under daylight.'),
+      ],
+      mood: [p('daylight', 'High sun shows the veining clearly on the hearth panel.')],
+    },
+  },
+  limewash: {
+    lesson: 'A limewash hearth dissolves the fireplace into the wall plane — soft and calm. Use timber walls or a darker floor so the fire still has a clear architectural home.',
+    pairs: {
+      wall: [
+        p('walnut-slats', 'Walnut slats give limewash a textured neighbour so the hearth doesn’t vanish.'),
+        p('oak-slats', 'Oak slats keep a limewash surround warm and residential.'),
+      ],
+      floor: [
+        p('nero', 'Black stone floor against a soft hearth is a clear value contrast.'),
+        p('walnut', 'Walnut floors warm a pale plaster surround.'),
+      ],
+      upholstery: [
+        p('linen', 'Linen and limewash share a matte, soft character.'),
+        p('cognac', 'Cognac leather is the easiest warm accent on limewash.'),
+      ],
+      metal: [
+        p('brass', 'Brass is the default warm accent on limewash.'),
+        p('copper', 'Copper is a softer, more coloured alternative to brass.'),
+      ],
+      mood: [p('daylight', 'Daylight shows limewash’s trowel variation around the fire.')],
+    },
+  },
+  plaster: {
+    lesson: 'Warm plaster on the hearth is understated. Let the feature wall or the floor carry the statement so the fireplace frames the fire without competing.',
+    pairs: {
+      wall: [
+        p('nero', 'A Nero feature wall with a plaster hearth flips the usual dark surround — soft at the fire, dramatic beside it.'),
+        p('walnut-slats', 'Timber walls beside plaster keep the hearth quiet and intentional.'),
+      ],
+      floor: [
+        p('travertine', 'Stone underfoot gives plaster a mineral companion without matching the surround.'),
+        p('oak', 'Oak and plaster is a calm residential pairing at the fire.'),
+      ],
+      upholstery: [
+        p('boucle', 'Bouclé softens a plaster surround further — keep metal for contrast.'),
+        p('moss', 'Moss velvet is an easy colour accent against warm plaster.'),
+      ],
+      metal: [
+        p('brass', 'Brass accents read cleanly on plaster.'),
+        p('steel', 'Steel keeps a plaster hearth more contemporary than brass would.'),
+      ],
+      mood: [p('evening', 'Evening lamps make a plaster hearth feel intimate rather than blank.')],
+    },
   },
 }
 
@@ -497,6 +637,7 @@ const moodLessons: Record<LightingMood, FinishLesson> = {
 const labelMaps = {
   floor: Object.fromEntries(floorOptions.map((o) => [o.id, o.label])) as Record<FloorFinish, string>,
   wall: Object.fromEntries(wallOptions.map((o) => [o.id, o.label])) as Record<WallFinish, string>,
+  hearth: Object.fromEntries(hearthOptions.map((o) => [o.id, o.label])) as Record<HearthFinish, string>,
   upholstery: Object.fromEntries(upholsteryOptions.map((o) => [o.id, o.label])) as Record<Upholstery, string>,
   metal: Object.fromEntries(metalOptions.map((o) => [o.id, o.label])) as Record<MetalFinish, string>,
   mood: Object.fromEntries(moodOptions.map((o) => [o.id, o.label])) as Record<LightingMood, string>,
@@ -505,6 +646,7 @@ const labelMaps = {
 const swatchMaps = {
   floor: Object.fromEntries(floorOptions.map((o) => [o.id, o.swatch])) as Record<string, string>,
   wall: Object.fromEntries(wallOptions.map((o) => [o.id, o.swatch])) as Record<string, string>,
+  hearth: Object.fromEntries(hearthOptions.map((o) => [o.id, o.swatch])) as Record<string, string>,
   upholstery: Object.fromEntries(upholsteryOptions.map((o) => [o.id, o.swatch])) as Record<string, string>,
   metal: Object.fromEntries(metalOptions.map((o) => [o.id, o.swatch])) as Record<string, string>,
   mood: {} as Record<string, string>,
@@ -513,6 +655,7 @@ const swatchMaps = {
 export const categoryLabel: Record<FinishCategory, string> = {
   floor: 'Floor',
   wall: 'Feature wall',
+  hearth: 'Hearth panel',
   upholstery: 'Upholstery',
   metal: 'Metalwork',
   mood: 'Light',
@@ -524,6 +667,8 @@ function lessonFor(category: FinishCategory, finishes: RoomFinishes, mood: Light
       return floorLessons[finishes.floor]
     case 'wall':
       return wallLessons[finishes.wall]
+    case 'hearth':
+      return hearthLessons[finishes.hearth]
     case 'upholstery':
       return upholsteryLessons[finishes.upholstery]
     case 'metal':
@@ -549,7 +694,7 @@ export function getPaletteGuidance(finishes: RoomFinishes, mood: LightingMood, f
   const currentId = focusId(focus, finishes, mood)
   const title = `${categoryLabel[focus]} · ${labelMaps[focus][currentId as never]}`
 
-  const order: FinishCategory[] = ['floor', 'wall', 'upholstery', 'metal', 'mood']
+  const order: FinishCategory[] = ['floor', 'wall', 'hearth', 'upholstery', 'metal', 'mood']
   const suggestions: PairSuggestion[] = []
 
   for (const cat of order) {
@@ -594,6 +739,9 @@ function detectTension(finishes: RoomFinishes, mood: LightingMood): string | und
   }
   if (finishes.floor === 'nero' && finishes.wall === 'nero') {
     return 'Matching Nero on floor and wall removes contrast. Try a plaster or limewash wall, or a lighter floor.'
+  }
+  if (finishes.wall === 'nero' && finishes.hearth === 'nero') {
+    return 'Nero on both the feature wall and hearth panel removes the fireplace as a distinct plane. Try a lighter surround, or a plaster wall beside the black panel.'
   }
   if (finishes.floor === 'walnut' && finishes.wall === 'walnut-slats' && finishes.upholstery === 'cognac') {
     return 'Walnut + walnut + cognac stacks warm browns. Introduce a pale textile or cooler metal to separate the layers.'

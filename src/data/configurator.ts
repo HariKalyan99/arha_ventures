@@ -6,6 +6,8 @@
 
 export type FloorFinish = 'calacatta' | 'travertine' | 'oak' | 'walnut' | 'nero' | 'limestone' | 'smoked-oak'
 export type WallFinish = 'walnut-slats' | 'oak-slats' | 'travertine' | 'limewash' | 'nero' | 'plaster'
+/** Solid cladding for the fireplace panel — flat stone/plaster only (no slats). */
+export type HearthFinish = 'nero' | 'travertine' | 'limewash' | 'plaster' | 'calacatta'
 export type Upholstery = 'boucle' | 'cognac' | 'moss' | 'linen' | 'charcoal' | 'ink'
 export type MetalFinish = 'brass' | 'bronze' | 'steel' | 'nickel' | 'copper'
 export type LightingMood = 'daylight' | 'evening' | 'night'
@@ -14,6 +16,7 @@ export type RoomView = 'lounge' | 'hearth' | 'dining' | 'terrace'
 export interface RoomFinishes {
   floor: FloorFinish
   wall: WallFinish
+  hearth: HearthFinish
   upholstery: Upholstery
   metal: MetalFinish
 }
@@ -43,6 +46,14 @@ export const wallOptions: Option<WallFinish>[] = [
   { id: 'limewash', label: 'Limewash plaster', note: 'Hand-trowelled, mineral', swatch: 'radial-gradient(circle at 30% 30%,#d9cebd,#bfb29f)' },
   { id: 'plaster', label: 'Warm plaster', note: 'Smooth mineral skim', swatch: 'radial-gradient(circle at 40% 35%,#e3dbcf,#cbc0ae)' },
   { id: 'nero', label: 'Nero marble', note: 'Polished stone plane', swatch: 'linear-gradient(135deg,#2a2826,#121211 55%,#cfc8bd 62%,#1c1b1a)' },
+]
+
+export const hearthOptions: Option<HearthFinish>[] = [
+  { id: 'nero', label: 'Nero Marquina', note: 'Polished black fireplace cladding', swatch: 'linear-gradient(135deg,#2a2826 0%,#1a1918 40%,#cfc8bd 48%,#141312 55%,#1c1b1a 100%)' },
+  { id: 'travertine', label: 'Travertine', note: 'Honed stone surround', swatch: 'repeating-linear-gradient(0deg,#cdb99c 0 6px,#c3ad8e 6px 8px,#d3c1a6 8px 14px)' },
+  { id: 'calacatta', label: 'Calacatta marble', note: 'Book-matched pale stone', swatch: 'linear-gradient(135deg,#efe9df 0%,#e2dbd0 45%,#b9b1a6 48%,#ece6dc 52%,#ddd5c9 100%)' },
+  { id: 'limewash', label: 'Limewash plaster', note: 'Mineral surround, soft contrast', swatch: 'radial-gradient(circle at 30% 30%,#d9cebd,#bfb29f)' },
+  { id: 'plaster', label: 'Warm plaster', note: 'Quiet skim around the fire', swatch: 'radial-gradient(circle at 40% 35%,#e3dbcf,#cbc0ae)' },
 ]
 
 export const upholsteryOptions: Option<Upholstery>[] = [
@@ -81,6 +92,7 @@ export const SLAT_WALLS: ReadonlySet<WallFinish> = new Set(['walnut-slats', 'oak
 export const defaultFinishes: RoomFinishes = {
   floor: 'calacatta',
   wall: 'walnut-slats',
+  hearth: 'nero',
   upholstery: 'boucle',
   metal: 'brass',
 }
