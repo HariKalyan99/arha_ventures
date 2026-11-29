@@ -129,7 +129,12 @@ export function HeroTourCamera({ progress, reducedMotion }: HeroTourCameraProps)
 
     const portraitBoost = portrait ? (mobile ? 2 : 8) : 0
     const desiredFov = THREE.MathUtils.lerp(stations[i].fov, stations[i + 1].fov, e) + portraitBoost
-    s.fov += (desiredFov - s.fov) * (1 - Math.exp(-dt * 5))
+    /* Mobile: snap FOV — damping on irregular deltas felt like micro-stutter. */
+    if (mobile) {
+      s.fov = desiredFov
+    } else {
+      s.fov += (desiredFov - s.fov) * (1 - Math.exp(-dt * 5))
+    }
     if (Math.abs(camera.fov - s.fov) > 0.04) {
       camera.fov = s.fov
       camera.updateProjectionMatrix()

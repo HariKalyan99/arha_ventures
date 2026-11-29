@@ -23,13 +23,15 @@ export function LeadMagnetModal({ onClose }: Props) {
   const [sentName, setSentName] = useState<string | null>(null)
 
   useEffect(() => {
-    const prevBody = document.body.style.overflow
-    const prevHtml = document.documentElement.style.overflow
+    /*
+      Always clear on close — restoring a previous "hidden" (boot / nested lock)
+      left html/body overflow:hidden, broke position:sticky, and felt like stuck scroll.
+    */
     document.body.style.overflow = 'hidden'
     document.documentElement.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = prevBody
-      document.documentElement.style.overflow = prevHtml
+      document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
   }, [])
 

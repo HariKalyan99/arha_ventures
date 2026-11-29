@@ -73,13 +73,16 @@ export function SceneCanvas({
       camera={{ fov: 40, near: 0.1, far: 800, position: [4, 1.6, 4.5] }}
       gl={{
         antialias: !stabilizeDpr,
-        powerPreference: 'high-performance',
+        /* Mobile sticky tours: prefer thermal headroom over peak desktop GPU. */
+        powerPreference: stabilizeDpr ? 'low-power' : 'high-performance',
         stencil: false,
       }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.outputColorSpace = THREE.SRGBColorSpace
         gl.domElement.style.touchAction = 'pan-y'
+        gl.domElement.style.userSelect = 'none'
+        ;(gl.domElement.style as CSSStyleDeclaration & { webkitUserSelect?: string }).webkitUserSelect = 'none'
       }}
     >
       {!stabilizeDpr && (

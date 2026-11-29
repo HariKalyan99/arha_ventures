@@ -31,7 +31,7 @@ export function Philosophy() {
               trigger: ref.current,
               start: 'top 75%',
               end: 'center 45%',
-              scrub: 1.1,
+              scrub: true,
             },
           },
         )
