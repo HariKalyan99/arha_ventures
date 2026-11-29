@@ -18,8 +18,8 @@ export function SiteFilm({ index }: { index: string }) {
           <h2 id="film-title" className="display mt-6 text-display-lg text-cream">
             <Lines lines={['As', <em>built.</em>]} />
           </h2>
-          <p data-reveal="fade" className="mx-auto mt-5 max-w-md text-cream/55">
-            Finished moments from recent projects — hover a panel to open one.
+          <p data-reveal="fade" className="mx-auto mt-5 max-w-md text-pretty text-cream/55">
+            Finished moments from recent projects. Preview a panel, then expand for the full clip.
           </p>
         </div>
       </div>

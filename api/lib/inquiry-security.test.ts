@@ -85,9 +85,10 @@ describe('validateInquiryPayload', () => {
     expect(result).toEqual({ ok: false, error: 'Please use digits, spaces and + only.' })
   })
 
-  it('rejects empty phone', () => {
+  it('allows empty phone', () => {
     const result = validateInquiryPayload(validBody({ phone: '' }))
-    expect(result).toEqual({ ok: false, error: 'Please add a phone number so we can reach you.' })
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.data.phone).toBe('')
   })
 
   it('rejects missing project type', () => {

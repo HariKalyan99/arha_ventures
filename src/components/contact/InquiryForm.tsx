@@ -21,8 +21,7 @@ function validate(values: InquiryPayload, consent: boolean): Errors {
   if (values.name.trim().length < 2) errors.name = 'Please tell us your name.'
   if (!EMAIL.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
   const phone = values.phone.trim()
-  if (phone.length < 6) errors.phone = 'Please add a phone number so we can reach you.'
-  else if (!/^[+()\d\s.-]{6,}$/.test(phone)) errors.phone = 'Please use digits, spaces and + only.'
+  if (phone && !/^[+()\d\s.-]{6,}$/.test(phone)) errors.phone = 'Please use digits, spaces and + only.'
   if (!values.projectType) errors.projectType = 'Please choose the type of project.'
   if (values.message.trim().length < 20) errors.message = 'A few sentences about the project help us prepare (20 characters minimum).'
   if (!consent) errors.consent = 'Please confirm we may use these details to reply.'
@@ -254,7 +253,7 @@ export function InquiryForm() {
             className="field-input"
           />
         </FieldShell>
-        <FieldShell id={id('phone')} label="Phone" required error={errors.phone}>
+        <FieldShell id={id('phone')} label="Phone" error={errors.phone}>
           <input
             id={id('phone')}
             name="phone"
@@ -264,7 +263,6 @@ export function InquiryForm() {
             onChange={(e) => update('phone', e.target.value)}
             aria-invalid={!!errors.phone}
             aria-describedby={describedBy('phone')}
-            aria-required
             className="field-input"
           />
         </FieldShell>
