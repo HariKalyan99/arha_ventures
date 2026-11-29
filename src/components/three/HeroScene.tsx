@@ -96,7 +96,7 @@ export default function HeroScene({ progress, active, reducedMotion, tier, onRea
       /* Hits for plaque + telephone; SceneCanvas keeps touch-action: pan-y so iOS scroll still wins. */
       pointerEvents
       stabilizeDpr
-      dprCap={1.5}
+      dprCap={typeof window !== 'undefined' && window.matchMedia('(pointer: coarse), (max-width: 1023px)').matches ? 1.15 : 1.5}
       shadows={false}
     >
       {HERO_ROOM_SOURCE === 'glb' ? (

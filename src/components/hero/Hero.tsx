@@ -79,12 +79,16 @@ export function Hero() {
       /*
         Magical Works pattern: CSS sticky + scrubbed progress, no visualViewport
         height chase (that reflows the runway mid-swipe and feels stuck on iOS).
+        Touch / coarse pointers: scrub true so camera tracks the finger 1:1.
+        Fine pointer + Lenis: a short lag so the wheel tour doesn’t snap.
       */
+      const nativeTour =
+        window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(max-width: 1023px)').matches
       ScrollTrigger.create({
         trigger: section.current,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.65,
+        scrub: nativeTour ? true : 0.35,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           progress.current = self.progress

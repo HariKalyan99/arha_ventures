@@ -73,7 +73,7 @@ export function SceneCanvas({
       camera={{ fov: 40, near: 0.1, far: 800, position: [4, 1.6, 4.5] }}
       gl={{
         antialias: !stabilizeDpr,
-        powerPreference: 'high-performance',
+        powerPreference: stabilizeDpr ? 'default' : 'high-performance',
         stencil: false,
       }}
       onCreated={({ gl }) => {

@@ -129,10 +129,19 @@ export function HeroTourCamera({ progress, reducedMotion }: HeroTourCameraProps)
 
     const portraitBoost = portrait ? (mobile ? 2 : 8) : 0
     const desiredFov = THREE.MathUtils.lerp(stations[i].fov, stations[i + 1].fov, e) + portraitBoost
-    s.fov += (desiredFov - s.fov) * (1 - Math.exp(-dt * 5))
-    if (Math.abs(camera.fov - s.fov) > 0.04) {
-      camera.fov = s.fov
-      camera.updateProjectionMatrix()
+    /* Touch: snap FOV so a lagging lerp doesn’t fight native scroll. */
+    if (mobile) {
+      if (Math.abs(camera.fov - desiredFov) > 0.05) {
+        camera.fov = desiredFov
+        s.fov = desiredFov
+        camera.updateProjectionMatrix()
+      }
+    } else {
+      s.fov += (desiredFov - s.fov) * (1 - Math.exp(-dt * 5))
+      if (Math.abs(camera.fov - s.fov) > 0.04) {
+        camera.fov = s.fov
+        camera.updateProjectionMatrix()
+      }
     }
 
     forward.subVectors(look, pos)
