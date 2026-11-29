@@ -80,15 +80,14 @@ describe('validateInquiryPayload', () => {
     expect(result).toEqual({ ok: false, error: 'Please enter a valid email address.' })
   })
 
-  it('rejects invalid phones when provided', () => {
+  it('rejects invalid phones', () => {
     const result = validateInquiryPayload(validBody({ phone: 'abc' }))
     expect(result).toEqual({ ok: false, error: 'Please use digits, spaces and + only.' })
   })
 
-  it('allows empty phone', () => {
+  it('rejects empty phone', () => {
     const result = validateInquiryPayload(validBody({ phone: '' }))
-    expect(result.ok).toBe(true)
-    if (result.ok) expect(result.data.phone).toBe('')
+    expect(result).toEqual({ ok: false, error: 'Please share a phone number so we can reach you.' })
   })
 
   it('rejects missing project type', () => {
@@ -101,12 +100,10 @@ describe('validateInquiryPayload', () => {
     expect(result).toEqual({ ok: false, error: 'Please choose a valid project type.' })
   })
 
-  it('rejects short messages', () => {
-    const result = validateInquiryPayload(validBody({ message: 'Too short' }))
-    expect(result.ok).toBe(false)
-    if (!result.ok && 'error' in result) {
-      expect(result.error).toContain('20 characters')
-    }
+  it('allows empty message', () => {
+    const result = validateInquiryPayload(validBody({ message: '' }))
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.data.message).toBe('')
   })
 
   it('truncates overlong fields', () => {
