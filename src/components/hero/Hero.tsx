@@ -6,6 +6,7 @@ import { signalHeroReady } from '../../lib/heroBoot'
 import { useInViewport } from '../../hooks/useInViewport'
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery'
 import { useTheme } from '../../hooks/useTheme'
+import { prefersNativeScroll } from '../../lib/scroll'
 import { useSmoothScroll } from '../../lib/scroll-context'
 import { EASE_LUXE } from '../../lib/motion'
 import { media } from '../../data/media'
@@ -77,30 +78,44 @@ export function Hero() {
   useGSAP(
     () => {
       /*
-        Magical Works pattern: CSS sticky + scrubbed progress, no visualViewport
-        height chase (that reflows the runway mid-swipe and feels stuck on iOS).
+        Magical Works: sticky runway + ScrollTrigger, scroller already = window
+        on native (initScrollDriver). scrub:true on every device so progress
+        never lags the scroll clock (numeric scrub felt stuck on phones + desktop).
       */
+      let uiRaf = 0
+      let pendingProgress = 0
+      const native = prefersNativeScroll()
       ScrollTrigger.create({
         trigger: section.current,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.65,
+        scrub: true,
         invalidateOnRefresh: true,
+        fastScrollEnd: native,
         onUpdate: (self) => {
           progress.current = self.progress
+          pendingProgress = self.progress
           if (!isTour) return
-          const mapped = mapTourScrollProgress(self.progress)
-          const { displayIndex } = tourStopAt(mapped)
-          /* Only commit React state when values change — avoids scroll-frame re-renders. */
-          setStopIndex((prev) => (prev === displayIndex ? prev : displayIndex))
-          const nextTouring = self.progress > 0.05
-          setTouring((prev) => (prev === nextTouring ? prev : nextTouring))
-          const nextHolding = isTourHold(self.progress)
-          setHolding((prev) => (prev === nextHolding ? prev : nextHolding))
-          const nextReveal = Math.round(tourHoldReveal(self.progress) * 50) / 50
-          setHoldReveal((prev) => (prev === nextReveal ? prev : nextReveal))
+          if (uiRaf) return
+          uiRaf = requestAnimationFrame(() => {
+            uiRaf = 0
+            const p = pendingProgress
+            const mapped = mapTourScrollProgress(p)
+            const { displayIndex } = tourStopAt(mapped)
+            /* Only commit React state when values change — avoids scroll-frame re-renders. */
+            setStopIndex((prev) => (prev === displayIndex ? prev : displayIndex))
+            const nextTouring = p > 0.05
+            setTouring((prev) => (prev === nextTouring ? prev : nextTouring))
+            const nextHolding = isTourHold(p)
+            setHolding((prev) => (prev === nextHolding ? prev : nextHolding))
+            /* Coarser on native — fewer React commits while the finger is moving. */
+            const nextReveal = Math.round(tourHoldReveal(p) * (native ? 20 : 50)) / (native ? 20 : 50)
+            setHoldReveal((prev) => (prev === nextReveal ? prev : nextReveal))
+          })
         },
       })
+
+      ScrollTrigger.refresh()
 
       const mm = gsap.matchMedia()
       mm.add(MOTION_QUERY, () => {
@@ -129,6 +144,10 @@ export function Hero() {
             .to('[data-hero-night]', { autoAlpha: 0, ease: 'none', duration: 0.15 }, 0.85)
         }
       })
+
+      return () => {
+        if (uiRaf) cancelAnimationFrame(uiRaf)
+      }
     },
     { scope: section },
   )

@@ -7,6 +7,7 @@ import type { QualityTier } from '../../lib/device'
 import { HeroTourCamera } from './HeroTourCamera'
 import { RoomScene } from './RoomScene'
 import { HERO_ROOM_SOURCE } from './roomSource'
+import { prefersNativeScroll } from '../../lib/scroll'
 import { SceneCanvas } from './SceneCanvas'
 
 interface HeroSceneProps {
@@ -93,10 +94,13 @@ export default function HeroScene({ progress, active, reducedMotion, tier, onRea
       active={active}
       onReady={onReady}
       className="!absolute inset-0"
-      /* Hits for plaque + telephone; SceneCanvas keeps touch-action: pan-y so iOS scroll still wins. */
-      pointerEvents
+      /*
+        Magical Works: on native/touch, drop canvas hit-testing so the OS owns the swipe.
+        Desktop keeps hits for plaque + telephone (touch-action: pan-y still set).
+      */
+      pointerEvents={!prefersNativeScroll()}
       stabilizeDpr
-      dprCap={1.5}
+      dprCap={prefersNativeScroll() ? 1.15 : tier === 'high' ? 1.35 : 1.2}
       shadows={false}
     >
       {HERO_ROOM_SOURCE === 'glb' ? (

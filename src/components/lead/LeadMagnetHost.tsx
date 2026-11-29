@@ -48,6 +48,15 @@ export function LeadMagnetHost({ enabled = true }: { enabled?: boolean }) {
     const open = () => {
       if (sessionStorage.getItem(SESSION_KEY)) return
       if (document.querySelector('[data-modal-open="true"]')) return
+      /* Don’t lock overflow while the sticky hero tour still owns the screen. */
+      const runway = document.querySelector('.hero-runway')
+      if (runway) {
+        const releaseY = runway.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.35
+        if (window.scrollY < releaseY) {
+          timerRef.current = window.setTimeout(open, 4000)
+          return
+        }
+      }
       setVisible(true)
       sessionStorage.setItem(SESSION_KEY, '1')
     }
@@ -57,6 +66,12 @@ export function LeadMagnetHost({ enabled = true }: { enabled?: boolean }) {
     const onLeave = (e: MouseEvent) => {
       if (e.clientY > 0) return
       if (sessionStorage.getItem(SESSION_KEY)) return
+      if (document.querySelector('[data-modal-open="true"]')) return
+      const runway = document.querySelector('.hero-runway')
+      if (runway) {
+        const releaseY = runway.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.35
+        if (window.scrollY < releaseY) return
+      }
       sessionStorage.setItem(SESSION_KEY, '1')
       setVisible(true)
     }
