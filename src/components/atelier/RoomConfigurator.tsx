@@ -4,6 +4,7 @@ import type { CameraControlsImpl } from '@react-three/drei'
 import {
   defaultFinishes,
   floorOptions,
+  hearthOptions,
   metalOptions,
   moodOptions,
   upholsteryOptions,
@@ -121,6 +122,7 @@ export function RoomConfigurator() {
   const guidance = useMemo(() => getPaletteGuidance(finishes, mood, focus), [finishes, mood, focus])
 
   const recWall = useMemo(() => recommendedIds(finishes, mood, focus, 'wall'), [finishes, mood, focus])
+  const recHearth = useMemo(() => recommendedIds(finishes, mood, focus, 'hearth'), [finishes, mood, focus])
   const recFloor = useMemo(() => recommendedIds(finishes, mood, focus, 'floor'), [finishes, mood, focus])
   const recUpholstery = useMemo(() => recommendedIds(finishes, mood, focus, 'upholstery'), [finishes, mood, focus])
   const recMetal = useMemo(() => recommendedIds(finishes, mood, focus, 'metal'), [finishes, mood, focus])
@@ -396,6 +398,7 @@ export function RoomConfigurator() {
 
           <SwatchGroup name="floor" legend="Floor" options={floorOptions} value={finishes.floor} recommended={recFloor} onChange={setFinish('floor')} />
           <SwatchGroup name="wall" legend="Feature wall" options={wallOptions} value={finishes.wall} recommended={recWall} onChange={setFinish('wall')} />
+          <SwatchGroup name="hearth" legend="Hearth panel" options={hearthOptions} value={finishes.hearth} recommended={recHearth} onChange={setFinish('hearth')} />
           <SwatchGroup
             name="upholstery"
             legend="Upholstery"
@@ -412,6 +415,7 @@ export function RoomConfigurator() {
             <ul className="mt-5 flex flex-col gap-1.5 text-xs text-cream/55" aria-live="polite">
               <li>Floor · {floorOptions.find((o) => o.id === finishes.floor)?.label}</li>
               <li>Wall · {wallOptions.find((o) => o.id === finishes.wall)?.label}</li>
+              <li>Hearth · {hearthOptions.find((o) => o.id === finishes.hearth)?.label}</li>
               <li>Upholstery · {upholsteryOptions.find((o) => o.id === finishes.upholstery)?.label}</li>
               <li>Metal · {metalOptions.find((o) => o.id === finishes.metal)?.label}</li>
               <li>Light · {moodOptions.find((o) => o.id === mood)?.label}</li>
