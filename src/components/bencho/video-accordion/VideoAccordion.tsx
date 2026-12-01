@@ -92,9 +92,9 @@ function FilmLightbox({ clip, onClose }: { clip: FilmClip; onClose: () => void }
             onClick={onClose}
             aria-label="Close video"
             data-cursor="hover"
-            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-cream/55 transition-colors hover:text-cream"
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-cream/35 bg-cream/10 text-cream transition-colors hover:border-gold/60 hover:bg-gold/15 hover:text-gold"
           >
-            <X className="size-4" strokeWidth={1.25} aria-hidden />
+            <X className="size-4" strokeWidth={1.75} aria-hidden />
           </button>
         </div>
 

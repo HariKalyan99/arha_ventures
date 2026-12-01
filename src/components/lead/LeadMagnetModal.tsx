@@ -10,13 +10,14 @@ type Props = {
 }
 
 /**
- * Delayed / exit-intent capture — name + email only.
+ * Delayed / exit-intent capture — name + email required; phone welcome if given.
  * Stored via /api/lead-magnet; guide delivery email comes later.
  */
 export function LeadMagnetModal({ onClose }: Props) {
   const uid = useId()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [website, setWebsite] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -38,13 +39,19 @@ export function LeadMagnetModal({ onClose }: Props) {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !email.trim()) return
+    const phoneValue = phone.trim()
+    if (phoneValue && !/^[+()\d\s.-]{6,}$/.test(phoneValue)) {
+      setError('Please use digits, spaces and + only.')
+      return
+    }
     setLoading(true)
     setError(null)
-    const result = await submitLeadMagnet({ name, email, website })
+    const result = await submitLeadMagnet({ name, email, phone: phoneValue, website })
     if (result.status === 'sent') {
       setSentName(name.trim().split(/\s+/)[0] || 'there')
       setName('')
       setEmail('')
+      setPhone('')
       setWebsite('')
     } else {
       setError(result.message)
@@ -149,6 +156,21 @@ export function LeadMagnetModal({ onClose }: Props) {
                   onChange={(e) => setEmail(e.target.value)}
                   className="field-input cursor-text"
                   placeholder="you@example.com"
+                />
+
+                <label htmlFor={`${uid}-phone`} className="eyebrow mt-5 text-cream/55">
+                  Phone
+                </label>
+                <input
+                  id={`${uid}-phone`}
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="field-input cursor-text"
+                  placeholder="+91 98765 43210"
                 />
 
                 <div className="mt-6 flex flex-col gap-4 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">

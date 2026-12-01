@@ -6,6 +6,8 @@ export const LEAD_MAGNET_ENDPOINT = import.meta.env.VITE_LEAD_MAGNET_ENDPOINT ||
 export type LeadMagnetPayload = {
   name: string
   email: string
+  /** Optional — stored when provided. */
+  phone?: string
   /** Honeypot — leave empty. */
   website?: string
 }
@@ -22,6 +24,7 @@ export async function submitLeadMagnet(payload: LeadMagnetPayload): Promise<Lead
       body: JSON.stringify({
         name: payload.name,
         email: payload.email,
+        phone: payload.phone ?? '',
         website: payload.website ?? '',
         source: 'lead_magnet',
       }),
