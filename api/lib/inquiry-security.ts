@@ -232,23 +232,25 @@ export function validateInquiryPayload(body: Record<string, unknown>): Validatio
   }
 }
 
-/** Name + email only — stored in `inquiries` with source `lead_magnet`. */
+/** Name + email required; phone optional — stored in `inquiries` with source `lead_magnet`. */
 export function validateLeadMagnetPayload(body: Record<string, unknown>): ValidationOk | ValidationFail {
   const website = asString(body.website, 200)
   if (website) return { ok: false, honeypot: true }
 
   const name = asString(body.name, 100)
   const email = asString(body.email, 254).toLowerCase()
+  const phone = asString(body.phone, 40)
 
   if (name.length < 2) return { ok: false, error: 'Please tell us your name.' }
   if (!EMAIL_RE.test(email)) return { ok: false, error: 'Please enter a valid email address.' }
+  if (phone && !PHONE_RE.test(phone)) return { ok: false, error: 'Please use digits, spaces and + only.' }
 
   return {
     ok: true,
     data: {
       name,
       email,
-      phone: '',
+      phone,
       projectType: 'Lead magnet',
       location: '',
       budget: '',

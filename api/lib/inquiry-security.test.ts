@@ -136,11 +136,29 @@ describe('validateLeadMagnetPayload', () => {
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.data.email).toBe('hari@example.com')
+      expect(result.data.phone).toBe('')
       expect(result.data.source).toBe('lead_magnet')
       expect(result.data.projectType).toBe('Lead magnet')
       expect(result.data.message).toBe(`Lead magnet request — ${LEAD_MAGNET_GUIDE}`)
       expect(result.data.message).not.toContain('etc/passwd')
     }
+  })
+
+  it('stores phone when provided', () => {
+    const result = validateLeadMagnetPayload({
+      name: 'Hari',
+      email: 'hari@example.com',
+      phone: '+91 79756 53113',
+    })
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.data.phone).toBe('+91 79756 53113')
+  })
+
+  it('rejects invalid phones when provided', () => {
+    expect(validateLeadMagnetPayload({ name: 'Hari', email: 'hari@example.com', phone: 'abc' })).toEqual({
+      ok: false,
+      error: 'Please use digits, spaces and + only.',
+    })
   })
 
   it('rejects short names', () => {
