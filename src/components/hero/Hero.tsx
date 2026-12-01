@@ -6,7 +6,7 @@ import { signalHeroReady } from '../../lib/heroBoot'
 import { useInViewport } from '../../hooks/useInViewport'
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery'
 import { useTheme } from '../../hooks/useTheme'
-import { prefersNativeScroll } from '../../lib/scroll'
+import { isAndroidDevice, prefersNativeScroll, refreshScroll } from '../../lib/scroll'
 import { useSmoothScroll } from '../../lib/scroll-context'
 import { EASE_LUXE } from '../../lib/motion'
 import { media } from '../../data/media'
@@ -19,6 +19,24 @@ import { SceneErrorBoundary } from '../three/SceneErrorBoundary'
 
 const HeroScene = lazy(() => import('../three/HeroScene'))
 const isTour = ROOM_SOURCE === 'glb'
+
+/** Viewport multiples for the sticky tour — Android needs the longest runway. */
+function tourRunwayScreens() {
+  if (isAndroidDevice()) return 11
+  if (prefersNativeScroll()) return 10
+  return 7
+}
+
+/** Pixel height beats calc(var × N) on Android WebView / Chrome. */
+function lockTourRunwayHeight(el: HTMLElement | null, reduced: boolean) {
+  if (!el || !isTour) return
+  if (reduced) {
+    el.style.height = ''
+    return
+  }
+  const screens = tourRunwayScreens()
+  el.style.height = `${Math.round(window.innerHeight * screens)}px`
+}
 
 /** Still under the canvas — visible while the loft loads, or if WebGL fails. */
 function HeroFallbackImage({ className = '' }: { className?: string }) {
@@ -52,6 +70,7 @@ export function Hero() {
   const visible = useInViewport(section, '0px')
   const webgl = useMemo(() => hasWebGL(), [])
   const tier = useMemo(() => getQualityTier(), [])
+  const nativeScroll = useMemo(() => prefersNativeScroll(), [])
   const { scrollTo } = useSmoothScroll()
   const stop = houseTourStops[stopIndex]
   const isConclusion = isTour && stopIndex === houseTourStops.length - 1
@@ -61,6 +80,37 @@ export function Hero() {
     /* No WebGL — still photo is the hero; release the splash. */
     if (!webgl) signalHeroReady()
   }, [webgl])
+
+  /* Android: lock runway in px and refresh ST when width/orientation changes. */
+  useEffect(() => {
+    const el = section.current
+    if (!el || !isTour) return
+
+    const apply = () => {
+      lockTourRunwayHeight(el, reducedMotion)
+      refreshScroll()
+    }
+    apply()
+
+    const onOrient = () => {
+      window.setTimeout(apply, 160)
+      window.setTimeout(apply, 420)
+    }
+    window.addEventListener('orientationchange', onOrient)
+    /* Width-only — height-only chrome show/hide must not reflow the runway. */
+    let lastW = window.innerWidth
+    const onResize = () => {
+      if (window.innerWidth === lastW) return
+      lastW = window.innerWidth
+      apply()
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('orientationchange', onOrient)
+      window.removeEventListener('resize', onResize)
+      el.style.height = ''
+    }
+  }, [reducedMotion])
 
   const onSceneReady = () => {
     setReady(true)
@@ -78,20 +128,22 @@ export function Hero() {
   useGSAP(
     () => {
       /*
-        Magical Works: sticky runway + ScrollTrigger, scroller already = window
-        on native (initScrollDriver). scrub:true on every device so progress
-        never lags the scroll clock (numeric scrub felt stuck on phones + desktop).
+        Magical Works: sticky runway + ScrollTrigger on window (native) or Lenis.
+        Native uses scrub: 0.65 like MWP. Never fastScrollEnd — Android flings would
+        race the scrub to the end and erase the longer runway.
       */
       let uiRaf = 0
       let pendingProgress = 0
       const native = prefersNativeScroll()
+      const tourScrub: boolean | number = native ? 0.65 : true
+      lockTourRunwayHeight(section.current, reducedMotion)
       ScrollTrigger.create({
         trigger: section.current,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: true,
+        scrub: tourScrub,
         invalidateOnRefresh: true,
-        fastScrollEnd: native,
+        onRefresh: () => lockTourRunwayHeight(section.current, reducedMotion),
         onUpdate: (self) => {
           progress.current = self.progress
           pendingProgress = self.progress
@@ -126,7 +178,12 @@ export function Hero() {
           .from('[data-hero-rule]', { scaleX: 0, transformOrigin: 'left', duration: 1.6 }, '<')
 
         const scrub = gsap.timeline({
-          scrollTrigger: { trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: true },
+          scrollTrigger: {
+            trigger: section.current,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: tourScrub,
+          },
         })
         scrub
           .to('[data-hero-copy]', { yPercent: -10, autoAlpha: 0, ease: 'none', duration: 0.14 }, 0)
@@ -149,7 +206,7 @@ export function Hero() {
         if (uiRaf) cancelAnimationFrame(uiRaf)
       }
     },
-    { scope: section },
+    { scope: section, dependencies: [reducedMotion] },
   )
 
   return (
@@ -251,10 +308,10 @@ export function Hero() {
               <AnimatePresence mode="sync">
                 <motion.div
                   key={stop.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  initial={reducedMotion || nativeScroll ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? undefined : { opacity: 0 }}
-                  transition={{ duration: 0.28, ease: EASE_LUXE }}
+                  exit={reducedMotion || nativeScroll ? undefined : { opacity: 0 }}
+                  transition={{ duration: nativeScroll ? 0 : 0.28, ease: EASE_LUXE }}
                   className={`relative max-w-[min(34rem,100%)] rounded-sm px-3 py-3 shadow-[inset_0_1px_0_rgba(232,223,208,0.06),0_24px_48px_-28px_rgba(0,0,0,0.7)] sm:px-4 sm:py-4 md:max-w-[36rem] ${
                     isConclusion
                       ? 'bg-[#171717]/80 shadow-[0_0_0_1px_rgba(182,155,117,0.28),inset_0_1px_0_rgba(232,224,210,0.08),0_24px_48px_-28px_rgba(0,0,0,0.7)]'
