@@ -3,6 +3,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { play } from '../bencho/sounds/sounds'
+import { isTap, tapOriginFrom, type TapOrigin } from './tapNavigate'
 
 /** Texture path without cache-bust query — useTexture is happier with a clean URL. */
 const LOGO_MAP = '/brand/arha-logo.png'
@@ -16,7 +17,7 @@ const LEAN_SMOOTH = 7
 
 /**
  * Brand plaque on the lounge teapoy — frosted glass coin:
- * leans toward the pointer, drag to fling-spin, click for a glass ring pulse.
+ * leans toward the pointer, drag to fling-spin on mouse, tap for a spin pulse.
  */
 export function WallLogo() {
   const group = useRef<THREE.Group>(null)
@@ -28,6 +29,7 @@ export function WallLogo() {
   const leanTarget = useRef({ x: 0, y: 0 })
   const leanNow = useRef({ x: 0, y: 0 })
   const pulse = useRef(0)
+  const press = useRef<TapOrigin | null>(null)
   const map = useTexture(LOGO_MAP)
 
   const logoMat = useMemo(() => {
@@ -110,9 +112,17 @@ export function WallLogo() {
     pulse.current = 1
   }
 
+  const spinKick = () => {
+    play('glide')
+    firePulse()
+    if (Math.abs(spin.current) < 2) spin.current += spin.current >= 0 ? 3.2 : -3.2
+  }
+
   const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
-    /* Soft brand glide — nib is too sharp for glass. */
+    press.current = tapOriginFrom(e)
+    /* Mouse only — pointer capture steals the swipe on touch and sticks the page. */
+    if (e.pointerType !== 'mouse') return
     play('glide')
     dragging.current = true
     lastX.current = e.clientX
@@ -124,12 +134,14 @@ export function WallLogo() {
     const g = group.current
     if (!g) return
 
-    /* Magnetic lean toward the hit in local plaque space */
-    const local = g.worldToLocal(e.point.clone())
-    leanTarget.current.x = THREE.MathUtils.clamp((-local.y / (plateH * 0.5)) * LEAN_MAX, -LEAN_MAX, LEAN_MAX)
-    leanTarget.current.y = THREE.MathUtils.clamp((local.x / (plateW * 0.5)) * LEAN_MAX, -LEAN_MAX, LEAN_MAX)
+    /* Magnetic lean toward the hit in local plaque space (desktop hover). */
+    if (e.pointerType === 'mouse') {
+      const local = g.worldToLocal(e.point.clone())
+      leanTarget.current.x = THREE.MathUtils.clamp((-local.y / (plateH * 0.5)) * LEAN_MAX, -LEAN_MAX, LEAN_MAX)
+      leanTarget.current.y = THREE.MathUtils.clamp((local.x / (plateW * 0.5)) * LEAN_MAX, -LEAN_MAX, LEAN_MAX)
+    }
 
-    if (dragging.current) {
+    if (dragging.current && e.pointerType === 'mouse') {
       const dx = e.clientX - lastX.current
       lastX.current = e.clientX
       spin.current = THREE.MathUtils.clamp(
@@ -142,22 +154,21 @@ export function WallLogo() {
 
   const onPointerUp = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
-    if (dragging.current) {
-      dragging.current = false
-      /* Fling settle — if they barely moved, treat as a click pulse */
-      if (Math.abs(spin.current) < 1.2) firePulse()
-    }
-  }
+    const tapped = isTap(press.current, e)
+    const wasDragging = dragging.current
+    dragging.current = false
+    press.current = null
 
-  const onClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation()
-    firePulse()
-    /* Small spin kick if not already flinging hard */
-    if (Math.abs(spin.current) < 2) spin.current += spin.current >= 0 ? 3.2 : -3.2
+    if (tapped) {
+      spinKick()
+      return
+    }
+    if (wasDragging && Math.abs(spin.current) < 1.2) firePulse()
   }
 
   const onPointerOut = () => {
     dragging.current = false
+    press.current = null
     leanTarget.current.x = 0
     leanTarget.current.y = 0
     document.body.style.cursor = ''
@@ -215,7 +226,6 @@ export function WallLogo() {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerOut}
-      onClick={onClick}
       onPointerOver={() => {
         document.body.style.cursor = 'grab'
       }}

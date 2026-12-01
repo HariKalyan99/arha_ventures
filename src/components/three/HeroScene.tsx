@@ -7,7 +7,7 @@ import type { QualityTier } from '../../lib/device'
 import { HeroTourCamera } from './HeroTourCamera'
 import { RoomScene } from './RoomScene'
 import { HERO_ROOM_SOURCE } from './roomSource'
-import { prefersNativeScroll } from '../../lib/scroll'
+import { isAndroidDevice, prefersNativeScroll } from '../../lib/scroll'
 import { SceneCanvas } from './SceneCanvas'
 
 interface HeroSceneProps {
@@ -95,12 +95,13 @@ export default function HeroScene({ progress, active, reducedMotion, tier, onRea
       onReady={onReady}
       className="!absolute inset-0"
       /*
-        Magical Works: on native/touch, drop canvas hit-testing so the OS owns the swipe.
-        Desktop keeps hits for plaque + telephone (touch-action: pan-y still set).
+        Magical Works: keep canvas hittable with touch-action: pan-y so OS owns
+        vertical swipes while plaque / telephone taps still land. Hotspots use
+        tap-slop (no pointer capture on touch) so a scroll gesture never sticks.
       */
-      pointerEvents={!prefersNativeScroll()}
+      pointerEvents
       stabilizeDpr
-      dprCap={prefersNativeScroll() ? 1.15 : tier === 'high' ? 1.35 : 1.2}
+      dprCap={prefersNativeScroll() ? (isAndroidDevice() ? 1 : 1.1) : tier === 'high' ? 1.35 : 1.2}
       shadows={false}
     >
       {HERO_ROOM_SOURCE === 'glb' ? (

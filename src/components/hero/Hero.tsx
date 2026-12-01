@@ -52,6 +52,7 @@ export function Hero() {
   const visible = useInViewport(section, '0px')
   const webgl = useMemo(() => hasWebGL(), [])
   const tier = useMemo(() => getQualityTier(), [])
+  const nativeScroll = useMemo(() => prefersNativeScroll(), [])
   const { scrollTo } = useSmoothScroll()
   const stop = houseTourStops[stopIndex]
   const isConclusion = isTour && stopIndex === houseTourStops.length - 1
@@ -78,18 +79,19 @@ export function Hero() {
   useGSAP(
     () => {
       /*
-        Magical Works: sticky runway + ScrollTrigger, scroller already = window
-        on native (initScrollDriver). scrub:true on every device so progress
-        never lags the scroll clock (numeric scrub felt stuck on phones + desktop).
+        Magical Works: sticky runway + ScrollTrigger on window (native) or Lenis.
+        Native uses scrub: 0.65 like MWP — slight lag feels smoother than hard 1:1
+        while WebGL is busy; desktop Lenis keeps scrub:true so it stays locked to the wheel.
       */
       let uiRaf = 0
       let pendingProgress = 0
       const native = prefersNativeScroll()
+      const tourScrub: boolean | number = native ? 0.65 : true
       ScrollTrigger.create({
         trigger: section.current,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: true,
+        scrub: tourScrub,
         invalidateOnRefresh: true,
         fastScrollEnd: native,
         onUpdate: (self) => {
@@ -126,7 +128,12 @@ export function Hero() {
           .from('[data-hero-rule]', { scaleX: 0, transformOrigin: 'left', duration: 1.6 }, '<')
 
         const scrub = gsap.timeline({
-          scrollTrigger: { trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: true },
+          scrollTrigger: {
+            trigger: section.current,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: tourScrub,
+          },
         })
         scrub
           .to('[data-hero-copy]', { yPercent: -10, autoAlpha: 0, ease: 'none', duration: 0.14 }, 0)
@@ -251,10 +258,10 @@ export function Hero() {
               <AnimatePresence mode="sync">
                 <motion.div
                   key={stop.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  initial={reducedMotion || nativeScroll ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? undefined : { opacity: 0 }}
-                  transition={{ duration: 0.28, ease: EASE_LUXE }}
+                  exit={reducedMotion || nativeScroll ? undefined : { opacity: 0 }}
+                  transition={{ duration: nativeScroll ? 0 : 0.28, ease: EASE_LUXE }}
                   className={`relative max-w-[min(34rem,100%)] rounded-sm px-3 py-3 shadow-[inset_0_1px_0_rgba(232,223,208,0.06),0_24px_48px_-28px_rgba(0,0,0,0.7)] sm:px-4 sm:py-4 md:max-w-[36rem] ${
                     isConclusion
                       ? 'bg-[#171717]/80 shadow-[0_0_0_1px_rgba(182,155,117,0.28),inset_0_1px_0_rgba(232,224,210,0.08),0_24px_48px_-28px_rgba(0,0,0,0.7)]'

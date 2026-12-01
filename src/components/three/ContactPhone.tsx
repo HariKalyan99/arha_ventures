@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import { useNavigate } from 'react-router'
 import * as THREE from 'three'
 import { play } from '../bencho/sounds/sounds'
+import { isTap, tapOriginFrom, type TapOrigin } from './tapNavigate'
 
 const PHONE_GLB = '/models/vintage_telephone_toscano_pm1920.glb'
 
@@ -87,10 +88,26 @@ export function ContactPhone() {
     })
   }, [])
 
-  const onClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation()
+  const press = useRef<TapOrigin | null>(null)
+
+  const goContact = () => {
     play('nib')
     navigate('/contact')
+  }
+
+  const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    press.current = tapOriginFrom(e)
+  }
+
+  const onPointerUp = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    if (!isTap(press.current, e)) {
+      press.current = null
+      return
+    }
+    press.current = null
+    goContact()
   }
 
   useFrame((state) => {
@@ -120,6 +137,7 @@ export function ContactPhone() {
         rotation={[-Math.PI / 2, 0, 0]}
         material={shadowMat}
         renderOrder={1}
+        raycast={() => null}
       >
         <planeGeometry args={[0.42, 0.34]} />
       </mesh>
@@ -127,11 +145,13 @@ export function ContactPhone() {
         ref={group}
         position={[TABLE.x, TABLE.y, TABLE.z]}
         rotation={[0, YAW, 0]}
-        onClick={onClick}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer'
         }}
         onPointerOut={() => {
+          press.current = null
           document.body.style.cursor = ''
         }}
       >

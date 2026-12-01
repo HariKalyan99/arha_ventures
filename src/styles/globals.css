@@ -203,8 +203,13 @@
     No transform on the sticky node (iOS recomposite judder).
   */
   .hero-runway {
-    /* Magical Works uses 4×; six stations need a touch more runway, not 7–8×. */
-    height: calc(var(--app-height, 100lvh) * 5);
+    /* Longer runway = slower tour progress for the same finger/wheel travel. */
+    height: calc(var(--app-height, 100lvh) * 6.5);
+  }
+  @media (max-width: 1023px), (pointer: coarse) {
+    .hero-runway {
+      height: calc(var(--app-height, 100lvh) * 5.5);
+    }
   }
   .hero-runway--brief {
     height: calc(var(--app-height, 100lvh) * 1.8);

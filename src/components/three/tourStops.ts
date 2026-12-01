@@ -148,7 +148,7 @@ export function tourPoseFor(stop: TourStop, compact: boolean, width = 0): TourPo
  * shelf / question so the ending can breathe before the page continues down.
  */
 /** Tour travels through stops for most of the scroll, then holds briefly on the final shelf. */
-export const TOUR_TRAVEL_END = 0.93
+export const TOUR_TRAVEL_END = 0.96
 
 export function mapTourScrollProgress(raw: number) {
   const p = Math.min(1, Math.max(0, raw))
