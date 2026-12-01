@@ -6,7 +6,7 @@ import { signalHeroReady } from '../../lib/heroBoot'
 import { useInViewport } from '../../hooks/useInViewport'
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery'
 import { useTheme } from '../../hooks/useTheme'
-import { prefersNativeScroll } from '../../lib/scroll'
+import { isAndroidDevice, prefersNativeScroll, refreshScroll } from '../../lib/scroll'
 import { useSmoothScroll } from '../../lib/scroll-context'
 import { EASE_LUXE } from '../../lib/motion'
 import { media } from '../../data/media'
@@ -19,6 +19,24 @@ import { SceneErrorBoundary } from '../three/SceneErrorBoundary'
 
 const HeroScene = lazy(() => import('../three/HeroScene'))
 const isTour = ROOM_SOURCE === 'glb'
+
+/** Viewport multiples for the sticky tour — Android needs the longest runway. */
+function tourRunwayScreens() {
+  if (isAndroidDevice()) return 11
+  if (prefersNativeScroll()) return 10
+  return 7
+}
+
+/** Pixel height beats calc(var × N) on Android WebView / Chrome. */
+function lockTourRunwayHeight(el: HTMLElement | null, reduced: boolean) {
+  if (!el || !isTour) return
+  if (reduced) {
+    el.style.height = ''
+    return
+  }
+  const screens = tourRunwayScreens()
+  el.style.height = `${Math.round(window.innerHeight * screens)}px`
+}
 
 /** Still under the canvas — visible while the loft loads, or if WebGL fails. */
 function HeroFallbackImage({ className = '' }: { className?: string }) {
@@ -63,6 +81,37 @@ export function Hero() {
     if (!webgl) signalHeroReady()
   }, [webgl])
 
+  /* Android: lock runway in px and refresh ST when width/orientation changes. */
+  useEffect(() => {
+    const el = section.current
+    if (!el || !isTour) return
+
+    const apply = () => {
+      lockTourRunwayHeight(el, reducedMotion)
+      refreshScroll()
+    }
+    apply()
+
+    const onOrient = () => {
+      window.setTimeout(apply, 160)
+      window.setTimeout(apply, 420)
+    }
+    window.addEventListener('orientationchange', onOrient)
+    /* Width-only — height-only chrome show/hide must not reflow the runway. */
+    let lastW = window.innerWidth
+    const onResize = () => {
+      if (window.innerWidth === lastW) return
+      lastW = window.innerWidth
+      apply()
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('orientationchange', onOrient)
+      window.removeEventListener('resize', onResize)
+      el.style.height = ''
+    }
+  }, [reducedMotion])
+
   const onSceneReady = () => {
     setReady(true)
     /* Two frames so the loft is in the buffer under #boot, then open the site. */
@@ -80,20 +129,21 @@ export function Hero() {
     () => {
       /*
         Magical Works: sticky runway + ScrollTrigger on window (native) or Lenis.
-        Native uses scrub: 0.65 like MWP — slight lag feels smoother than hard 1:1
-        while WebGL is busy; desktop Lenis keeps scrub:true so it stays locked to the wheel.
+        Native uses scrub: 0.65 like MWP. Never fastScrollEnd — Android flings would
+        race the scrub to the end and erase the longer runway.
       */
       let uiRaf = 0
       let pendingProgress = 0
       const native = prefersNativeScroll()
       const tourScrub: boolean | number = native ? 0.65 : true
+      lockTourRunwayHeight(section.current, reducedMotion)
       ScrollTrigger.create({
         trigger: section.current,
         start: 'top top',
         end: 'bottom bottom',
         scrub: tourScrub,
         invalidateOnRefresh: true,
-        fastScrollEnd: native,
+        onRefresh: () => lockTourRunwayHeight(section.current, reducedMotion),
         onUpdate: (self) => {
           progress.current = self.progress
           pendingProgress = self.progress
@@ -156,7 +206,7 @@ export function Hero() {
         if (uiRaf) cancelAnimationFrame(uiRaf)
       }
     },
-    { scope: section },
+    { scope: section, dependencies: [reducedMotion] },
   )
 
   return (

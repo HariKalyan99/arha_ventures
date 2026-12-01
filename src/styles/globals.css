@@ -202,17 +202,21 @@
     so any sub-pixel shortfall while scrolling never flashes a different background.
     No transform on the sticky node (iOS recomposite judder).
   */
+  /*
+    Use literal 100lvh × N — Android Chrome often drops calc(var(--app-height) * N),
+    which collapses the runway and makes the tour feel unchanged / rushed.
+    Hero.tsx also writes an explicit px height on Android as a second lock.
+  */
   .hero-runway {
-    /* Longer runway = slower tour progress for the same finger/wheel travel. */
-    height: calc(var(--app-height, 100lvh) * 6.5);
+    height: calc(100lvh * 7);
   }
   @media (max-width: 1023px), (pointer: coarse) {
     .hero-runway {
-      height: calc(var(--app-height, 100lvh) * 5.5);
+      height: calc(100lvh * 10);
     }
   }
   .hero-runway--brief {
-    height: calc(var(--app-height, 100lvh) * 1.8);
+    height: calc(100lvh * 1.8);
   }
   .hero-viewport {
     height: var(--app-height, 100lvh);
