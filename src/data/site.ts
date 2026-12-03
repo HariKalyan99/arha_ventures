@@ -1,4 +1,4 @@
-import type { InquiryConfig, NavItem, StudioConfig } from '../types/content'
+import type { NavItem, StudioConfig } from '../types/content'
 
 /**
  * Studio identity and contact details.
@@ -106,23 +106,3 @@ export const modelCredits = [
   },
 ]
 
-export const inquiry: InquiryConfig = {
-  projectTypes: [
-    'Private residence',
-    'Villa',
-    'Apartment / penthouse',
-    'Hospitality',
-    'Commercial / workplace',
-    'Consultation only',
-  ],
-  /* Indicative — full homes rarely sit under ₹10L; consultation / single-room can. */
-  budgets: [
-    'To be discussed',
-    'Under 10 lakhs',
-    '10 – 25 lakhs',
-    '25 – 50 lakhs',
-    '50 lakhs – 1 crore',
-    'Above 1 crore',
-  ],
-  endpoint: import.meta.env.VITE_INQUIRY_ENDPOINT || '/api/inquiry',
-}

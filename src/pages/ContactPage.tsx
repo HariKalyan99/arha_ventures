@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { PageHeader } from '../components/ui/PageHeader'
-import { InquiryForm } from '../components/contact/InquiryForm'
+import { CrmLeadForm } from '../components/contact/CrmLeadForm'
 import { StudioMap } from '../components/contact/StudioMap'
 import { Particles } from '../components/bencho/particles/Particles'
 import { ArrowExternalLink } from '../components/ui/ArrowButton'
@@ -41,7 +41,7 @@ export default function ContactPage() {
       <section ref={ref} aria-label="Enquiry" className="bg-obsidian pb-[var(--section-y)]">
         <div className="shell grid gap-12 sm:gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-7">
-            <InquiryForm />
+            <CrmLeadForm />
           </div>
           <aside aria-label="Studio details" className="min-w-0 lg:col-span-4 lg:col-start-9">
             <div className="flex flex-col gap-8 sm:gap-10 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
