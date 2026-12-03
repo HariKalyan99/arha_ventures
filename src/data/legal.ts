@@ -2,10 +2,10 @@ import { studio } from './site'
 
 /**
  * TEMPLATE LEGAL TEXT — written to describe how this website is actually built
- * (no analytics, no cookies, self-hosted fonts and images, enquiries sent only
- * when the visitor submits the form). It is not legal advice: have it reviewed
- * for the studio's jurisdiction and update it whenever tracking, embeds or new
- * integrations are added.
+ * (self-hosted fonts and images; enquiries submitted through the embedded
+ * CRM form). It is not legal advice: have it reviewed for the studio's
+ * jurisdiction and update it whenever tracking, embeds or new integrations
+ * are added.
  */
 export type LegalDocument = 'privacy' | 'terms'
 
@@ -20,7 +20,7 @@ export const legalContent: Record<LegalDocument, LegalContent> = {
   privacy: {
     title: 'Privacy notice',
     summary: `How ${studio.legalName} handles personal information shared through this website.`,
-    updated: '18 November 2026',
+    updated: '2 December 2026',
     sections: [
       {
         heading: 'Who we are',
@@ -31,8 +31,8 @@ export const legalContent: Record<LegalDocument, LegalContent> = {
       {
         heading: 'What we collect',
         paragraphs: [
-          'We only collect the information you choose to send through the enquiry form: your name, email address and, if you provide them, your telephone number, project location, project type, indicative budget and message.',
-          'This website does not use analytics, advertising trackers or cookies. Fonts and images are served from our own website rather than third-party services.',
+          'We collect the information you choose to send through the enquiry form embedded on this website (for example name, email, telephone number, property details, services of interest, budget and timing). Exact fields are those shown on the form at the time you submit.',
+          'Fonts and images for this site are served from our own website. The enquiry form is provided by our CRM provider and may set or read cookies needed to attribute the enquiry (for example page URL, referrer, campaign parameters, or advertising cookies already present in your browser).',
         ],
       },
       {
@@ -44,7 +44,7 @@ export const legalContent: Record<LegalDocument, LegalContent> = {
       {
         heading: 'Where it goes',
         paragraphs: [
-          'When you submit the form, your enquiry is transmitted to the inbox or service the studio uses to receive enquiries. If you choose to send it from your own email application instead, it is handled by your email provider and ours.',
+          'When you submit the form, your enquiry is transmitted to the customer relationship management (CRM) service we use to receive and manage leads. That provider processes the submission on our behalf so we can reply to you.',
         ],
       },
       {

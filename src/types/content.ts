@@ -126,9 +126,3 @@ export interface Testimonial {
   avatar?: Pick<MediaAsset, 'src' | 'alt' | 'width' | 'height'>
 }
 
-export interface InquiryConfig {
-  projectTypes: string[]
-  budgets: string[]
-  /** Enquiry POST URL — VITE_INQUIRY_ENDPOINT or /api/inquiry */
-  endpoint: string
-}
