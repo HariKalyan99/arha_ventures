@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!sitemap\\.xml$|robots\\.txt$).*)",
+      "source": "/((?!sitemap\\.xml$|robots\\.txt$|google38809c89904d9a73\\.html$).*)",
       "destination": "/index.html"
     }
   ]
