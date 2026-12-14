@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ScrollTrigger } from '../../lib/gsap'
@@ -58,6 +58,16 @@ export function Layout() {
   /* Survives AnimatePresence remounts — gate scroll kill before the next page mounts. */
   const [scrollReadyPath, setScrollReadyPath] = useState(location.pathname)
   const scrollReady = scrollReadyPath === location.pathname
+  /* Head snippet already fires the first PageView; only track client navigations. */
+  const skipInitialPixelPageView = useRef(true)
+
+  useEffect(() => {
+    if (skipInitialPixelPageView.current) {
+      skipInitialPixelPageView.current = false
+      return
+    }
+    window.fbq?.('track', 'PageView')
+  }, [location.pathname])
 
   useLayoutEffect(() => {
     if (scrollReady) return
